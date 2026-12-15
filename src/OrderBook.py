@@ -1,3 +1,5 @@
+from math import inf
+
 from BuyOrSellEnum import BuyOrSell
 from collections import deque
 import heapq

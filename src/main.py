@@ -125,11 +125,11 @@ app.layout = [
                                     dcc.Store(id='manual-side'),
                                     html.Div(
                                         children=[
-                                            html.Button('Bid', id='manual-bid', type='button', className='dash-button', n_clicks=0, **{'aria-pressed':'false'}),
-                                            html.Button('Ask', id='manual-ask', type='button', className='dash-button', n_clicks=0, **{'aria-pressed':'false'}),
+                                            html.Button('Bid', id='manual-bid', type='button', className='dash-button', n_clicks=0, **{'aria-pressed':'false'}),  # type: ignore
+                                            html.Button('Ask', id='manual-ask', type='button', className='dash-button', n_clicks=0, **{'aria-pressed':'false'}),  # type: ignore
                                         ],
                                         role='group',
-                                        **{'aria-label':'Order side'},
+                                        **{'aria-label':'Order side'}, # type: ignore
                                         style={'display':'grid', 'gridTemplateColumns':'1fr 1fr', 'gap':'4px'},
                                     ),
                                     html.Button('Add Order', id='manual-add', type='button', className='dash-button', n_clicks=0),
