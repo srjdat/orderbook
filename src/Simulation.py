@@ -6,6 +6,7 @@ from OrderBook import OrderBook
 from BuyOrSellEnum import BuyOrSell
 from Order import Order
 
+MIN_SIMULATED_PRICE = 0.01
 mid_price: float = 100 # base mid price
 order_id = 0
 
@@ -45,12 +46,12 @@ def simulate(orderbook: OrderBook, stop_event: Event, resume_event: Event, speed
                 continue
 
             # move the mid price up or down by a small random amount
-            mid_price += random.gauss(0, .1)
+            mid_price = max(MIN_SIMULATED_PRICE, mid_price + random.gauss(0, .1))
             # randomly get whether buy or sell
             side = BuyOrSell.BUY if random.randint(0, 1) == 0 else BuyOrSell.SELL
-            # draw order volume from a lognormal distribution with a mean of about 11.3 before rounding
+            # draw order volume from a lognormal distribution and keep at least one share
             # increase sigma to get more variation in order sizes
-            volume = round(random.lognormvariate(mu=2.3, sigma=.5))
+            volume = max(1, round(random.lognormvariate(mu=2.3, sigma=.5)))
 
             # get a random offset between 0 and 0.9 for orders priced around the mid price
             offset_amount = random.uniform(0, .9)
@@ -62,7 +63,9 @@ def simulate(orderbook: OrderBook, stop_event: Event, resume_event: Event, speed
             elif aggressive and side == BuyOrSell.SELL: # aggressive sell targets the highest live bid
                 price = orderbook.best_bid()
             if price is None: # passive order or no live quote, so price around the mid price
-                price = mid_price - offset_amount if side == BuyOrSell.BUY else mid_price + offset_amount
+                offset = -offset_amount if side == BuyOrSell.BUY else offset_amount
+                price = max(MIN_SIMULATED_PRICE, mid_price + offset)
+
 
             submit_order(orderbook, side, price, volume, random.choice(name_list))
 

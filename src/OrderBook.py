@@ -21,17 +21,30 @@ class OrderBook:
         self._queueMap = queueMap if queueMap is not None else {}
 
     def PlaceOrder(self, order: Order) -> str:
+        """Match or rest an order, raising ValueError for invalid input."""
+        side = order.side
+        if not isinstance(side, BuyOrSell):
+            raise ValueError("Order side must be BUY or SELL.")
+
+        price = order.price
+        if isinstance(price, bool) or not isinstance(price, (int, float)) or not 0 < price < inf:
+            raise ValueError("Order price must be a finite positive number.")
+
+        volume = order.volume
+        if isinstance(volume, bool) or not isinstance(volume, int) or volume <= 0:
+            raise ValueError("Order volume must be a positive integer.")
+
         order_output = ""
 
         # get which book the order is and its opposite
-        if order.side == BuyOrSell.BUY:
+        is_buy = side == BuyOrSell.BUY
+        if is_buy:
             other_book = self._bestAsk
             other_side = BuyOrSell.SELL
-            same_book = self._bestBid # i don't use this right now, am not sure if i'll remove this later or not
         else:
             other_book = self._bestBid
             other_side = BuyOrSell.BUY
-            same_book = self._bestAsk # i don't use this right now, am not sure if i'll remove this later or not
+
 
         # add it into the orderMap
         self._orderMap[order.order_id] = order
